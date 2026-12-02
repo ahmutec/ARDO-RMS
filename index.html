@@ -668,6 +668,8 @@
     // ▼▼ Apps Script Web App (/exec) URL paste here ▼▼
     const API_URL = 'https://script.google.com/macros/s/AKfycbyJrOInLnxUHz7zYv1ayyhcHJDKoWLIehZncs4bIdSP2VT5ikhad4wGhuI8bYSlBpvyGg/exec';
     let T = '';
+    let CODE_PREFIX = 'ARDORS';   // start of staff codes; the real value comes from the server / Settings
+    const MANAGER_DEFAULT = 'ARDO RENT MANAGEMENT system manager';
     let ME = {};
     let D = {};
     let tab = 'tenants';
@@ -744,6 +746,9 @@
     }
     const SA = () => ME.role == 'Super Admin';
     const S = k => ((D.Settings || []).find(x => x.key == k) || {}).value;
+    const CP = () => S('codePrefix') || CODE_PREFIX;
+    const codePh = () => L('Code') + ' (' + (S('codePrefix') || CODE_PREFIX) + '01)';
+    const pageUrl = () => /^https?:/i.test(location.href) ? location.href.split('#')[0].split('?')[0] : '';
     const EC = () => LANG == 'am' || S('calendar') == 'EC';   // Amharic = always the Ethiopian calendar
     const MPY = () => EC() ? 13 : 12;
     const iso = d => d.toISOString().slice(0, 10);
@@ -972,7 +977,13 @@
         'Paid = no unpaid month in the selected months.': 'የከፈለ = በተመረጡት ወራት ያልተከፈለ ወር የሌለው።',
         'Edit User': 'ተጠቃሚ አስተካክል', 'Staff Information': 'የሠራተኛ መረጃ', 'Role': 'ሚና', 'Email (optional)': 'ኢሜል (አማራጭ)', 'Email': 'ኢሜል',
         'Code': 'ኮድ', 'New Password (leave blank to keep)': 'አዲስ ፓስዎርድ (ባዶ ከሆነ አይቀየርም)',
-        'The code (ARDORS01, ARDORS02 …) is generated automatically. Default password is 1234 (minimum 4 characters).': 'ኮዱ (ARDORS01፣ ARDORS02 …) በራሱ ይፈጠራል። ነባሪ ፓስዎርድ 1234 ነው (ቢያንስ 4 ፊደል)።',
+        'The code (PFX01, PFX02 …) is generated automatically. Default password is 1234 (minimum 4 characters).': 'ኮዱ (PFX01፣ PFX02 …) በራሱ ይፈጠራል። ነባሪ ፓስዎርድ 1234 ነው (ቢያንስ 4 ፊደል)።',
+        'If an email is entered, the system link, welcome message, code and password are sent to it.': 'ኢሜል ከገባ የሲስተሙ ሊንክ፣ የእንኳን ደህና መጡ መልእክት፣ ኮድ እና ፓስዎርድ ይላክለታል።',
+        'User registered. Welcome email sent.': 'ተጠቃሚ ተመዝግቧል። የእንኳን ደህና መጡ ኢሜል ተልኳል።', 'User registered. Email was not sent.': 'ተጠቃሚ ተመዝግቧል። ኢሜል አልተላከም።',
+        'Code & System Settings': 'የኮድ እና የሲስተም ቅንብር', 'Code Prefix': 'የኮድ መነሻ', 'System URL': 'የሲስተሙ ሊንክ (URL)',
+        'Code Prefix: letters only (e.g. ARDORS → ARDORMS). The number after it keeps increasing automatically.': 'የኮድ መነሻ፡ ፊደል ብቻ (ለምሳሌ ARDORS → ARDORMS)። ከኋላው ያለው ቁጥር በራሱ እየጨመረ ይሄዳል።',
+        'System URL: the full link sent to new users by email.': 'የሲስተሙ ሊንክ፡ ለአዲስ ተጠቃሚዎች በኢሜል የሚላክ ሙሉ ሊንክ።',
+        'Code prefix must be 2-12 letters (A-Z) only': 'የኮድ መነሻ ከ2-12 ፊደል (A-Z) ብቻ መሆን አለበት', 'Enter a valid System URL (starting with https://)': 'ትክክለኛ የሲስተም ሊንክ ያስገቡ (በ https:// የሚጀምር)',
         'Full name': 'ሙሉ ስም', 'Password must be at least 4 characters': 'ፓስዎርድ ቢያንስ 4 ፊደል መሆን አለበት',
         'Enter a valid email or leave it empty': 'ትክክለኛ ኢሜል ያስገቡ ወይም ባዶ ይተዉ', 'User registered': 'ተጠቃሚ ተመዝግቧል',
         'Penalty Settings': 'የቅጣት ቅንብር', 'Calendar': 'ቀን መቁጠሪያ', 'Penalty Type': 'የቅጣት አይነት', 'Value (% or number)': 'ዋጋ (% ወይም ቁጥር)',
@@ -984,7 +995,7 @@
         'Role Permissions': 'የሚና ፈቃዶች', 'Select Role': 'ሚና ይምረጡ', 'Tab': 'ታብ', 'Permissions saved': 'ፈቃዶች ተቀምጠዋል',
         'Tick View to show a tab. Add / Edit / Delete need View. A tab with nothing ticked stays hidden. Super Admin always has full access.': 'ታብ እንዲታይ "ማየት" ይምረጡ። መመዝገብ / ማስተካከል / መሰረዝ "ማየት" ይፈልጋሉ። ምንም ያልተመረጠ ታብ አይታይም። ሱፐር አድሚን ሁልጊዜ ሙሉ መብት አለው።',
         'You have no access. Please contact the Super Admin.': 'ምንም መዳረሻ የሎትም። እባክዎ ሱፐር አድሚኑን ያነጋግሩ።',
-        'Code (ARDORS01)': 'ኮድ (ARDORS01)', 'Password (min 4)': 'ፓስዎርድ (ቢያንስ 4)', 'Confirm password': 'ፓስዎርድ አረጋግጥ', '← Back': '← ተመለስ',
+        'Password (min 4)': 'ፓስዎርድ (ቢያንስ 4)', 'Confirm password': 'ፓስዎርድ አረጋግጥ', '← Back': '← ተመለስ',
         'Passwords do not match': 'ፓስዎርዶቹ አይመሳሰሉም', 'Your account has been created. Log in with your Code and Password.': 'አካውንትዎ ተፈጥሯል። በኮድዎና በፓስዎርድዎ ይግቡ።',
         'Registered email': 'የተመዘገበ ኢሜል', 'Send code to my email': 'ኮዱን ወደ ኢሜሌ ላክ', 'Verification code (6 digits)': 'የማረጋገጫ ኮድ (6 ቁጥር)',
         'New password (min 4)': 'አዲስ ፓስዎርድ (ቢያንስ 4)', 'Confirm new password': 'አዲስ ፓስዎርድ አረጋግጥ', 'Reset password': 'ፓስዎርድ ቀይር',
@@ -1448,7 +1459,7 @@
                     ${u.code ? field('u_c', 'Code', u.code, 'text', null, 1) : ''}
                     ${field('u_p', u.id ? 'New Password (leave blank to keep)' : 'Password', u.id ? '' : '1234', u.id ? 'password' : 'text')}
                 </div>
-                ${u.id ? '' : `<p class="hint">${L('The code (ARDORS01, ARDORS02 …) is generated automatically. Default password is 1234 (minimum 4 characters).')}</p>`}
+                ${u.id ? '' : `<p class="hint">${L('The code (PFX01, PFX02 …) is generated automatically. Default password is 1234 (minimum 4 characters).').replace(/PFX/g, CP())}<br>${L('If an email is entered, the system link, welcome message, code and password are sent to it.')}</p>`}
                 ${actions(`uSave('${u.id || ''}')`, u.id ? "clearEdit();SUB.users='list';render()" : '')}
             </div>`;
     }
@@ -1458,10 +1469,10 @@
         if (!val('u_n')) return alert(L('Enter a name'));
         if (pw && pw.length < 4) return alert(L('Password must be at least 4 characters'));
         if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return alert(L('Enter a valid email or leave it empty'));
-        await run('saveRow', T, 'Users', { id, name: val('u_n'), gender: val('u_g'), role: val('u_r'), email: em, password: pw, perms: '' });
+        const res = await run('saveRow', T, 'Users', { id, name: val('u_n'), gender: val('u_g'), role: val('u_r'), email: em, password: pw, perms: '' }, pageUrl());
         clearEdit();
         if (id) SUB.users = 'list';
-        else toast('User registered');
+        else toast(em ? (res && res.mailed ? 'User registered. Welcome email sent.' : 'User registered. Email was not sent.') : 'User registered');
         load();
     }
     function vUserList() {
@@ -1536,6 +1547,15 @@
                 ${actions('sSave()')}
             </div>
             <div class="card form">
+                <h2>${L('Code & System Settings')}</h2>
+                <div class="fg">
+                    ${field('s_cp', 'Code Prefix', CP(), 'text', null, 0, 'ARDORS')}
+                    ${field('s_url', 'System URL', S('systemUrl') || pageUrl(), 'text', null, 0, 'https://')}
+                </div>
+                <p class="hint">${L('Code Prefix: letters only (e.g. ARDORS → ARDORMS). The number after it keeps increasing automatically.')}<br>${L('System URL: the full link sent to new users by email.')}</p>
+                ${actions('sSave2()')}
+            </div>
+            <div class="card form">
                 <h2>${L('User Roles')}</h2>
                 <div class="chips">${chips}</div>
                 <div class="fg">${field('s_role', 'Add New Role', '', 'text', null, 0, 'e.g. Accountant')}</div>
@@ -1548,6 +1568,14 @@
         await run('saveRow', T, 'Settings', { key: 'penaltyType', value: val('s_t') });
         await run('saveRow', T, 'Settings', { key: 'penaltyValue', value: val('s_v') });
         await run('saveRow', T, 'Settings', { key: 'graceDays', value: val('s_g') });
+        toast('Settings saved');
+        load();
+    }
+    async function sSave2() {
+        const cp = val('s_cp').trim().toUpperCase();
+        if (!/^[A-Z]{2,12}$/.test(cp)) return alert(L('Code prefix must be 2-12 letters (A-Z) only'));
+        await run('saveRow', T, 'Settings', { key: 'codePrefix', value: cp });
+        await run('saveRow', T, 'Settings', { key: 'systemUrl', value: val('s_url').trim() });
         toast('Settings saved');
         load();
     }
@@ -1577,6 +1605,10 @@
             }
         })
         .catch(() => { });
+    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'getPrefix', args: [] }) })
+        .then(r => r.json())
+        .then(r => { if (r.ok && typeof r.data == 'string' && r.data) CODE_PREFIX = r.data; })
+        .catch(() => { });
     const lpbox = (h, v) => {
         LPV = v;
         $('lg').classList.add('hide');
@@ -1595,7 +1627,7 @@
     };
     function lpCreate() {
         lpbox(`<h2>${L('Create account')}</h2><label>${L('Role')}</label><select id="c_r">${PR.map(r => `<option value="${esc(r)}">${esc(L(r))}</option>`).join('')}</select>
-            <input id="c_c" placeholder="${L('Code (ARDORS01)')}"><input id="c_e" type="email" placeholder="${L('Email (optional)')}"><input id="c_p" type="password" placeholder="${L('Password (min 4)')}"><input id="c_p2" type="password" placeholder="${L('Confirm password')}">
+            <input id="c_c" placeholder="${codePh()}"><input id="c_e" type="email" placeholder="${L('Email (optional)')}"><input id="c_p" type="password" placeholder="${L('Password (min 4)')}"><input id="c_p2" type="password" placeholder="${L('Confirm password')}">
             <button onclick="doCreate()">${L('Create account')}</button><button class="xbtn" style="width:100%" onclick="lpBack()">${L('← Back')}</button><p id="lm2" class="bad"></p>`, 'create');
     }
     async function doCreate() {
@@ -1609,7 +1641,7 @@
         $('lm').textContent = L('Your account has been created. Log in with your Code and Password.');
     }
     function lpForgot() {
-        lpbox(`<h2>${L('Forgot password')}</h2><input id="f_c" placeholder="${L('Code (ARDORS01)')}"><input id="f_e" type="email" placeholder="${L('Registered email')}">
+        lpbox(`<h2>${L('Forgot password')}</h2><input id="f_c" placeholder="${codePh()}"><input id="f_e" type="email" placeholder="${L('Registered email')}">
             <button onclick="doFSend()">${L('Send code to my email')}</button>
             <div id="f2" class="hide"><input id="f_o" placeholder="${L('Verification code (6 digits)')}"><input id="f_p" type="password" placeholder="${L('New password (min 4)')}"><input id="f_p2" type="password" placeholder="${L('Confirm new password')}"><button onclick="doFReset()">${L('Reset password')}</button></div>
             <button class="xbtn" style="width:100%" onclick="lpBack()">${L('← Back')}</button><p id="lm2" class="bad"></p>`, 'forgot');
@@ -1764,7 +1796,7 @@
                 <img class="wm" src="${LOGO}" alt=""><div class="wmt">ARDO</div>
                 <div class="pth" style="height:${p.hdr - 2}mm"><img src="${LOGO}" alt=""><div><b>${esc(L('ARDO Rent Management System'))}</b><small>${esc(L(PTITLE[PD.id] || ''))}${p.r.sub ? ' — ' + esc(p.r.sub) : ''}</small></div><span>${esc(date)}</span></div>
                 <table style="font-size:${p.fs.toFixed(2)}pt">${colg}<tr style="height:${p.rowH}mm">${p.head.map((h, j) => `<th class="${p.keys[j] === null ? 'c' : ''}">${esc(h)}</th>`).join('')}</tr>${rows}${sumRow}</table>
-                <div class="pf" style="bottom:${p.M - 1}mm;padding:0 ${p.M}mm"><span>${esc(L('ARDO Rent Management System'))}</span><span>${L('Page')} ${pg + 1} / ${p.pages}</span></div>
+                <div class="pf" style="bottom:${p.M - 1}mm;padding:0 ${p.M}mm"><span>${esc(D.manager || MANAGER_DEFAULT)}</span><span>${L('Page')} ${pg + 1} / ${p.pages}</span></div>
             </section>`;
         }
         $('printArea').innerHTML = html;
